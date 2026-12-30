@@ -17,6 +17,47 @@ It runs these checks:
 | --- | --- | --- |
 | `debugger`, `binding.pry` or `binding.irb` added to a Ruby file | failure | |
 | A focused or skipped spec (`fit`, `xit`, ...) added | failure | `focused_tests: false` |
+| A change without a changelog trailer | failure | `changelog:` and below |
+
+The changelog check skips PRs opened by a bot (`*[bot]` or `dependabot*`), PRs
+with a label in `skip_labels:`, and PRs with a commit whose message contains
+one of `skip_markers:`, in any case. Setting `CI` or `DEBUG_DANGER` prints the
+changelog inputs.
+
+### Changelog
+
+Any commit in the PR can carry the trailer, `Type: description`, where Type is
+Added, Changed, Deprecated, Removed, Fixed or Security. By default every change
+needs one except those matching `Danger::DangerSof::CHANGELOG_EXEMPT` (the
+changelog, README, `.github/`, `.vscode/`, the Dangerfile and YAML whose path
+starts with a dot, such as `.rubocop.yml`).
+
+- `changelog: :warn` warns instead of failing; `false` skips the check.
+- `changelog_paths:` takes path prefixes; only changes under them need a trailer.
+- `changelog_exempt:` replaces the exempt patterns.
+- `version_file:` names a file whose VERSION bump alone needs no trailer.
+
+### Examples
+
+Fail on any change without a trailer, except a VERSION bump, and let a label or
+a commit marker opt a PR out:
+
+```ruby
+sof.check(
+  version_file: "lib/my_app/version.rb",
+  skip_labels: ["skip-changelog"],
+  skip_markers: ["[skip changelog]"]
+)
+```
+
+Warn only when the public API changes:
+
+```ruby
+sof.check(
+  changelog: :warn,
+  changelog_paths: %w[app/graphql/ lib/client/]
+)
+```
 
 ## Installation
 

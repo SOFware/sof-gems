@@ -188,4 +188,264 @@ RSpec.describe Danger::DangerSof do
       end
     end
   end
+
+  describe "changelog trailer" do
+    let(:modified) { %w[app/models/user.rb] }
+    let(:commit_messages) { ["Rename the user scope"] }
+    let(:changelog_failure) do
+      "Please include a changelog trailer in your commit message for your changes.\n\n" \
+      "Add a trailer in the format `Type: description` where Type is one of: " \
+      "Added, Changed, Deprecated, Removed, Fixed, Security\n\n" \
+      "Example commit message:\n```\nFix the date filter\n\n" \
+      "Fixed: The date filter includes its end date\n```"
+    end
+
+    it "fails when a change has no trailer" do
+      dangerfile.sof.check
+
+      expect(report[:errors]).to eq([changelog_failure])
+    end
+
+    it "passes with changelog: false" do
+      dangerfile.sof.check(changelog: false)
+
+      expect(report[:errors]).to be_empty
+    end
+
+    context "when any commit carries a trailer, in any case" do
+      let(:commit_messages) { ["Rename the user scope", "Tidy\n\nfixed: the user scope"] }
+
+      it "passes" do
+        dangerfile.sof.check
+
+        expect(report[:errors]).to be_empty
+      end
+    end
+
+    context "when a trailer type appears mid-line" do
+      let(:commit_messages) { ["Stop showing Fixed: on the user badge"] }
+
+      it "fails" do
+        dangerfile.sof.check
+
+        expect(report[:errors]).to eq([changelog_failure])
+      end
+    end
+
+    context "when only exempt paths change" do
+      let(:modified) do
+        %w[CHANGELOG.md README.md .github/CODEOWNERS .vscode/settings.json .rubocop.yml
+          Dangerfile .standard.yml]
+      end
+
+      it "passes" do
+        dangerfile.sof.check
+
+        expect(report[:errors]).to be_empty
+      end
+    end
+
+    context "when only a file is deleted" do
+      let(:modified) { [] }
+      let(:deleted) { %w[app/models/legacy.rb] }
+
+      it "fails" do
+        dangerfile.sof.check
+
+        expect(report[:errors]).to eq([changelog_failure])
+      end
+    end
+
+    context "when only the version file's VERSION changes" do
+      let(:modified) { %w[config/application.rb] }
+      let(:patches) do
+        {
+          "config/application.rb" => patch("config/application.rb",
+            removed: ['  VERSION = "1.2.0"'], added: ['  VERSION = "1.3.0"'])
+        }
+      end
+
+      it "passes when that file is the version_file" do
+        dangerfile.sof.check(version_file: "config/application.rb")
+
+        expect(report[:errors]).to be_empty
+      end
+
+      it "fails without a version_file" do
+        dangerfile.sof.check
+
+        expect(report[:errors]).to eq([changelog_failure])
+      end
+
+      context "when another file changes too" do
+        let(:modified) { %w[config/application.rb app/models/user.rb] }
+
+        it "fails" do
+          dangerfile.sof.check(version_file: "config/application.rb")
+
+          expect(report[:errors]).to eq([changelog_failure])
+        end
+      end
+    end
+
+    {
+      "adds" => {added: ["  config.time_zone = 'CST'"]},
+      "removes" => {removed: ["  config.time_zone = 'UTC'"]}
+    }.each do |change, extra|
+      context "when the version file bumps VERSION and #{change} another line" do
+        let(:modified) { %w[config/application.rb] }
+        let(:patches) do
+          {
+            "config/application.rb" => patch("config/application.rb",
+              removed: ['  VERSION = "1.2.0"', *extra[:removed]],
+              added: ['  VERSION = "1.3.0"', *extra[:added]])
+          }
+        end
+
+        it "fails" do
+          dangerfile.sof.check(version_file: "config/application.rb")
+
+          expect(report[:errors]).to eq([changelog_failure])
+        end
+      end
+    end
+
+    context "when the version file changes something other than VERSION" do
+      let(:modified) { %w[config/application.rb] }
+      let(:patches) do
+        {
+          "config/application.rb" => patch("config/application.rb",
+            removed: ["  config.time_zone = 'UTC'"], added: ["  config.time_zone = 'CST'"])
+        }
+      end
+
+      it "fails" do
+        dangerfile.sof.check(version_file: "config/application.rb")
+
+        expect(report[:errors]).to eq([changelog_failure])
+      end
+    end
+
+    context "with changelog_exempt" do
+      let(:options) { {changelog_exempt: [%r{\Adocs/}]} }
+      let(:modified) { %w[docs/guide.md] }
+
+      it "passes a change it exempts" do
+        dangerfile.sof.check(**options)
+
+        expect(report[:errors]).to be_empty
+      end
+
+      context "when a change only the default patterns exempt" do
+        let(:modified) { %w[README.md] }
+
+        it "fails" do
+          dangerfile.sof.check(**options)
+
+          expect(report[:errors]).to eq([changelog_failure])
+        end
+      end
+    end
+
+    context "with skip_labels and skip_markers" do
+      let(:options) { {skip_labels: ["skip-changelog"], skip_markers: ["[skip changelog]"]} }
+
+      {
+        "a commit has a skip marker in any case" => {commit_messages: ["Tidy [Skip Changelog]"]},
+        "the PR has a skip label" => {labels: ["skip-changelog"]}
+      }.each do |situation, overrides|
+        context "when #{situation}" do
+          overrides.each { |name, value| let(name) { value } }
+
+          it "passes" do
+            dangerfile.sof.check(**options)
+
+            expect(report[:errors]).to be_empty
+          end
+        end
+      end
+    end
+
+    context "when the PR has a label and a marker it was not given" do
+      let(:labels) { ["skip-changelog"] }
+      let(:commit_messages) { ["Tidy [skip changelog]"] }
+
+      it "fails" do
+        dangerfile.sof.check
+
+        expect(report[:errors]).to eq([changelog_failure])
+      end
+    end
+
+    {
+      "a bot opened the PR" => {author: "github-actions[bot]"},
+      "Dependabot opened the PR" => {author: "dependabot-preview"}
+    }.each do |situation, overrides|
+      context "when #{situation}" do
+        overrides.each { |name, value| let(name) { value } }
+
+        it "passes" do
+          dangerfile.sof.check
+
+          expect(report[:errors]).to be_empty
+        end
+      end
+    end
+
+    context "with changelog_paths and changelog: :warn" do
+      let(:options) { {changelog: :warn, changelog_paths: %w[app/graphql/ sdk/lib/]} }
+
+      it "passes a change outside those paths" do
+        dangerfile.sof.check(**options)
+
+        expect(report.values_at(:errors, :warnings)).to all(be_empty)
+      end
+
+      context "when a change is inside them" do
+        let(:modified) { %w[app/models/user.rb sdk/lib/sdk/client.rb] }
+
+        it "warns naming the paths" do
+          dangerfile.sof.check(**options)
+
+          expect(report).to include(errors: [], warnings: [
+            "This PR changes `app/graphql/` or `sdk/lib/` without a changelog trailer. " \
+            "If a consumer will notice the change, end a commit message with " \
+            "`Type: description`, where Type is one of: " \
+            "Added, Changed, Deprecated, Removed, Fixed, Security."
+          ])
+        end
+      end
+    end
+  end
+
+  describe "debug information" do
+    let(:modified) { %w[app/models/user.rb] }
+    let(:output) { dangerfile.ui.out.string }
+
+    before do
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with("CI").and_return(nil)
+    end
+
+    it "prints the changelog inputs when DEBUG_DANGER is set" do
+      allow(ENV).to receive(:[]).with("DEBUG_DANGER").and_return("1")
+
+      dangerfile.sof.check
+
+      expect(output).to include(
+        'Modified files: ["app/models/user.rb"]',
+        "Skip checks?: false",
+        "Changelog trailer exists?: true",
+        "Changelog needed?: true"
+      )
+    end
+
+    it "prints nothing outside CI without DEBUG_DANGER" do
+      allow(ENV).to receive(:[]).with("DEBUG_DANGER").and_return(nil)
+
+      dangerfile.sof.check
+
+      expect(output).not_to include("Danger Debug Information")
+    end
+  end
 end
