@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
 
   spec.summary = "Declarative trees of related data using factory_bot"
   spec.description = "Compose factory_bot factories into foundries that build complex trees of related records with a declarative DSL."
-  spec.homepage = "https://github.com/SOFware/foundries"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/foundries"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 
@@ -18,7 +18,7 @@ Gem::Specification.new do |spec|
     "allowed_push_host" => "https://rubygems.org",
     "homepage_uri" => spec.homepage,
     "source_code_uri" => spec.homepage,
-    "changelog_uri" => "https://github.com/SOFware/foundries/blob/main/CHANGELOG.md"
+    "changelog_uri" => "https://github.com/SOFware/sof-gems/blob/main/foundries/CHANGELOG.md"
   }
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
