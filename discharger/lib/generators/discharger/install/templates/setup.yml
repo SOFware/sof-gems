@@ -1,0 +1,88 @@
+# Discharger Setup Configuration
+# This file defines the setup process for your application
+# Customize the configuration based on your project needs
+
+# Application name
+app_name: "YourAppName"
+
+# Database configuration
+database:
+  port: 5432
+  name: "db-your-app"  # Docker container name. Rails will use "your-app" for database names
+  version: "14"
+  password: "postgres"
+
+# Redis configuration (if using Redis)
+redis:
+  port: 6379
+  name: "redis-your-app"
+  version: "latest"
+
+# Private GitHub Packages gem source (optional)
+# bin/setup stores bundler credentials from the GitHub CLI (gh) before
+# installing the bundle, so the Gemfile needs no embedded token. Add
+# "github_packages" to steps to check the token on every run. Credentials
+# are written to .bundle/config — keep .bundle gitignored.
+# github_packages:
+#   source: "https://rubygems.pkg.github.com/your-org"
+#   gh_timeout: 15  # seconds to wait for gh; DISCHARGER_GH_TIMEOUT overrides
+
+# Pre-Rails steps (run BEFORE Rails loads)
+# These are for system dependencies and environment setup that must happen
+# before bundler/Rails can initialize. Use sparingly.
+#
+# Built-in pre_steps:
+#   - homebrew         # Installs Homebrew if not present
+#   - postgresql_tools # Optional: installs PostgreSQL client tools for structure.sql workflows
+#
+# Custom pre_steps (run shell commands):
+#   - description: "Description of step"
+#     command: "shell command to run"
+#     condition: "ENV['VAR']"  # Optional: only run if condition is true
+#
+pre_steps: []
+  # - homebrew
+  # - postgresql_tools # Optional: for apps that use structure.sql or pg_dump/psql directly
+
+# Built-in commands to run (empty array runs all available commands)
+# Available commands: brew, asdf, git, github_packages, bundler, yarn, config, docker, pg_tools, env, database
+steps:
+  - brew
+  - asdf
+  - git
+  # Uncomment with the github_packages block above to check the token.
+  # - github_packages
+  - bundler  # a check; bin/setup already installed the bundle
+  - yarn
+  - config
+  - docker
+  - env
+  - database
+
+# Optional for apps that use structure.sql or other pg_dump/psql workflows:
+#   - pg_tools
+
+# Custom commands for application-specific setup (run AFTER Rails loads)
+# Steps run last by default. Give a step a name and list it in steps: above
+# to run it earlier, e.g.:
+#   - name: import_certs
+#     description: "Import development certificates"
+#     command: "bin/import-certs"
+custom_steps:
+  - description: "Seed application data"
+    command: "bin/rails db:seed"
+
+  # Example: Conditional setup based on environment variable
+  # - description: "Seed legacy data"
+  #   command: "LEGACY_DATA=true bin/rails db:seed"
+  #   condition: "ENV['LEGACY_DATA'] == 'true'"
+
+  # Example: Setup external services
+  # - description: "Setup Elasticsearch"
+  #   command: "bin/rails search:setup"
+  #   condition: "defined?(Elasticsearch)"
+
+  # Example: Setup background job processing
+  # - description: "Setup Sidekiq"
+  #   command: "bundle exec sidekiq -d"
+  #   condition: "defined?(Sidekiq)"
