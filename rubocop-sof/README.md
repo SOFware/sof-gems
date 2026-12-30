@@ -33,6 +33,8 @@ ignore:
 
 - `SOF/NoSleep` checks `spec/features` and `spec/system`. It flags `sleep`, bare or sent to
   `Kernel`; a spec waits with Capybara's `have_*` or `have_no_*` matchers instead.
+- `SOF/ZoneUnawareTime` checks `app` and `lib`. It flags `Time.now`, `Date.today`,
+  `DateTime.now`, `Time.parse` and `DateTime.parse`, and names the zone-aware call to use.
 
 ## Installation
 

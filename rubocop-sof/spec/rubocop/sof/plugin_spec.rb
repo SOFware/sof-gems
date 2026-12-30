@@ -45,4 +45,17 @@ RSpec.describe RuboCop::SOF::Plugin, :isolated_environment, :restore_configurati
       end
     end
   end
+
+  describe "SOF/ZoneUnawareTime" do
+    let(:paths) { %w[app/models/user.rb lib/tasks/import.rb spec/models/user_spec.rb] }
+
+    it "checks app and lib only, under RuboCop and under Standard" do
+      aggregate_failures do
+        [rubocop_config, standard_config].each do |config|
+          expect(checked_paths(config, RuboCop::Cop::SOF::ZoneUnawareTime, paths))
+            .to eq(%w[app/models/user.rb lib/tasks/import.rb])
+        end
+      end
+    end
+  end
 end

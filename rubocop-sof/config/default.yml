@@ -3,3 +3,10 @@ SOF/NoSleep:
   Enabled: true
   Include:
     - spec/{features,system}/**/*
+
+SOF/ZoneUnawareTime:
+  Description: Flags clock reads and time parsing that ignore the working time zone.
+  Enabled: true
+  Include:
+    - app/**/*
+    - lib/**/*
