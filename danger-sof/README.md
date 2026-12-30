@@ -2,6 +2,22 @@
 
 Shared Danger checks for SOFware apps.
 
+## Usage
+
+With the gem in the same Gemfile group as `danger`, call `sof.check` in the
+Dangerfile:
+
+```ruby
+sof.check
+```
+
+It runs these checks:
+
+| Check | Reports | Option |
+| --- | --- | --- |
+| `debugger`, `binding.pry` or `binding.irb` added to a Ruby file | failure | |
+| A focused or skipped spec (`fit`, `xit`, ...) added | failure | `focused_tests: false` |
+
 ## Installation
 
 ```ruby
