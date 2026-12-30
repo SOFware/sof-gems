@@ -562,6 +562,55 @@ RSpec.describe Danger::DangerSof do
     end
   end
 
+  describe "migrations" do
+    let(:added) { %w[db/migrate/20261230000000_add_rank_to_users.rb] }
+    let(:schema_warning) do
+      "Migration added without updating db/schema.rb. If this migration changes the schema, " \
+      "run `bin/rails db:migrate` and commit the changes."
+    end
+
+    it "reminds about migrations and warns when db/schema.rb is unchanged" do
+      dangerfile.sof.check
+
+      expect(report).to include(
+        warnings: [schema_warning],
+        messages: [
+          "Database migration(s) added. Remember to:\n" \
+          "- Run migrations in development and test\n" \
+          "- Update seeds if needed\n" \
+          "- Consider backward compatibility"
+        ]
+      )
+    end
+
+    it "skips the schema warning with schema: false" do
+      dangerfile.sof.check(schema: false)
+
+      expect(report[:warnings]).to be_empty
+    end
+
+    context "when db/schema.rb changes too" do
+      let(:modified) { %w[db/schema.rb] }
+
+      it "does not warn" do
+        dangerfile.sof.check
+
+        expect(report[:warnings]).to be_empty
+      end
+    end
+
+    context "when a migration is only edited" do
+      let(:added) { [] }
+      let(:modified) { %w[db/migrate/20261230000000_add_rank_to_users.rb] }
+
+      it "reports nothing" do
+        dangerfile.sof.check
+
+        expect(report.values_at(:warnings, :messages)).to all(be_empty)
+      end
+    end
+  end
+
   describe "debug information" do
     let(:modified) { %w[app/models/user.rb] }
     let(:output) { dangerfile.ui.out.string }

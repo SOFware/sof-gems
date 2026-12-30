@@ -22,6 +22,8 @@ It runs these checks:
 | An empty or very short PR description | warning | `pr_description: true` |
 | `app/` or `lib/` changes without spec changes | warning | `missing_tests: true` |
 | A PR past 300 or 500 changed lines | warning | `pr_size: false` |
+| A migration added without a `db/schema.rb` change | warning | `schema: false` |
+| A migration added | message | |
 
 The changelog and missing-test checks skip PRs opened by a bot (`*[bot]` or
 `dependabot*`), PRs with a label in `skip_labels:`, and PRs with a commit whose
