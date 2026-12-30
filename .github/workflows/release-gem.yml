@@ -61,12 +61,17 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
+      - name: Check the gem directory
+        working-directory: ${{ inputs.working_directory }}
+        run: ls ./*.gemspec
+
       - name: Set up Ruby
         id: setup-ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ inputs.ruby_version }}
           bundler-cache: false
+          working-directory: ${{ inputs.working_directory }}
 
       - name: Fix Ruby 4.x bundler permissions
         working-directory: ${{ inputs.working_directory }}
@@ -86,6 +91,7 @@ jobs:
         run: bundle config set frozen false
 
       - name: Install dependencies
+        working-directory: ${{ inputs.working_directory }}
         run: bundle install
 
       - name: Record starting branch

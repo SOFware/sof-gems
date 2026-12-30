@@ -1,0 +1,14 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Usage: bin/release-plan <gem>
+# Prints GitHub Actions outputs naming the Ruby to release the gem on and whether to write its checksum.
+
+require_relative "../support/gems"
+
+gem = ARGV.fetch(0)
+abort "#{gem} is not a gem in this repository" unless Monorepo.gems.include?(gem)
+
+settings = Monorepo::RELEASE_DEFAULTS.merge(Monorepo.settings(gem).fetch("release", {}))
+puts "ruby=#{settings["ruby"]}"
+puts "checksum=#{settings["checksum"]}"
