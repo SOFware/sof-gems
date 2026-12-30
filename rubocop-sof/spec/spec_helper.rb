@@ -6,6 +6,7 @@ if ENV["CI"]
 end
 
 require "rubocop/sof"
+require "rubocop/rspec/support"
 
 RSpec.configure do |config|
   config.example_status_persistence_file_path = ".rspec_status"

@@ -1,0 +1,5 @@
+SOF/NoSleep:
+  Description: Flags `sleep` in feature and system specs; wait on the page instead.
+  Enabled: true
+  Include:
+    - spec/{features,system}/**/*
