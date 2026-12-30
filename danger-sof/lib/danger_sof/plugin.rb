@@ -1,20 +1,43 @@
 # frozen_string_literal: true
 
 module Danger
-  # Checks a pull request for debugger calls and focused specs.
+  # Checks a pull request for debugger calls, focused specs and missing
+  # changelog trailers.
   #
-  # @example Run every check
-  #   sof.check
+  # @example Fail on a change without a changelog trailer, except a VERSION bump
+  #   sof.check(version_file: "lib/my_app/version.rb")
   #
-  # @tags rspec, rails
+  # @example Warn only on changes to the public API
+  #   sof.check(changelog: :warn, changelog_paths: %w[app/graphql/ lib/client/])
+  #
+  # @tags changelog, rspec, rails
   class DangerSof < Plugin
+    TRAILERS = %w[Added Changed Deprecated Removed Fixed Security].freeze
+    TRAILER = /\A(#{TRAILERS.join("|")}):\s*.+/i
+
+    CHANGELOG_EXEMPT = [
+      /\Achangelog\.md\z/i,
+      /\AREADME/i,
+      %r{\A\.github/},
+      %r{\A\.vscode/},
+      /\A\.rubocop/,
+      /\ADangerfile\z/,
+      /\A\..*\.ya?ml\z/
+    ].freeze
+
     DEBUGGER = /\b(debugger|binding\.pry|binding\.irb)\b/
     FOCUSED_TEST =
       /\A\s*(RSpec\.)?[fx](it|specify|example|describe|context|feature|scenario)\b(?![:.]|\s*=)/
 
-    def check(focused_tests: true)
+    def check(changelog: :fail, changelog_paths: nil, changelog_exempt: CHANGELOG_EXEMPT,
+      version_file: nil, skip_labels: [], skip_markers: [], focused_tests: true)
+      skip = skipped?(skip_labels, skip_markers)
+      needs_changelog = changelog_needed?(changelog_paths, changelog_exempt, version_file)
+      print_debug_info(skip, needs_changelog) if ENV["CI"] || ENV["DEBUG_DANGER"]
+
       check_debugger
       check_focused_tests if focused_tests
+      check_changelog(changelog, changelog_paths) if changelog && needs_changelog && !skip
     rescue => e
       fail("Error in Dangerfile execution: #{e.message}\n\n#{e.backtrace.first(5).join("\n")}")
     end
@@ -55,6 +78,74 @@ module Danger
 
       fail("Focused or skipped test(s) found in the diff. " \
            "These will silently skip other tests in CI:\n#{bullets(files)}")
+    end
+
+    def skipped?(labels, markers)
+      return true if github.pr_author.match?(/\[bot\]\z|\Adependabot/)
+      return true if github.pr_labels.intersect?(labels)
+
+      markers = markers.map(&:downcase)
+      git.commits.any? do |commit|
+        message = commit.message.downcase
+        markers.any? { |marker| message.include?(marker) }
+      end
+    end
+
+    def changelog_trailer?
+      git.commits.any? { |commit| commit.message.split("\n").any? { |line| line.match?(TRAILER) } }
+    end
+
+    def changelog_needed?(paths, exempt, version_file)
+      files = changed_files + git.deleted_files
+      return false if version_bump?(files, version_file)
+
+      files.any? do |file|
+        (paths.nil? || file.start_with?(*paths)) && exempt.none? { |pattern| file.match?(pattern) }
+      end
+    end
+
+    def version_bump?(files, version_file)
+      return false unless version_file && files == [version_file]
+
+      patch = git.diff_for_file(version_file)&.patch || ""
+      patch.match?(/^\+.*VERSION\s*=/) && patch.match?(/^-.*VERSION\s*=/)
+    end
+
+    def check_changelog(severity, paths)
+      return if changelog_trailer?
+
+      public_send(severity, paths ? changelog_paths_message(paths) : changelog_message)
+    end
+
+    def changelog_message
+      "Please include a changelog trailer in your commit message for your changes.\n\n" \
+      "Add a trailer in the format `Type: description` where Type is one of: " \
+      "#{TRAILERS.join(", ")}\n\n" \
+      "Example commit message:\n" \
+      "```\n" \
+      "Fix the date filter\n\n" \
+      "Fixed: The date filter includes its end date\n" \
+      "```"
+    end
+
+    def changelog_paths_message(paths)
+      "This PR changes #{paths.map { |path| "`#{path}`" }.join(" or ")} without a changelog " \
+      "trailer. If a consumer will notice the change, end a commit message with " \
+      "`Type: description`, where Type is one of: #{TRAILERS.join(", ")}."
+    end
+
+    def print_debug_info(skip, needs_changelog)
+      ui.puts [
+        "=" * 60,
+        "Danger Debug Information",
+        "=" * 60,
+        "Modified files: #{git.modified_files.to_a.inspect}",
+        "Added files: #{git.added_files.to_a.inspect}",
+        "Skip checks?: #{skip}",
+        "Changelog trailer exists?: #{changelog_trailer?}",
+        "Changelog needed?: #{needs_changelog}",
+        "=" * 60
+      ].join("\n")
     end
   end
 end
