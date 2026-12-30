@@ -40,12 +40,11 @@ the same-month date range: `"4-5 Sep 2013"`.
 ## Installation
 
 ```ruby
-source "https://rubygems.pkg.github.com/sofware" do
-  gem "military_date_range"
-end
+gem "military_date_range"
 ```
 
 ## Releasing
 
-`bundle exec rake release` finalizes the changelog from the commits' changelog
-trailers, tags the version, and the tag publishes the gem to GitHub Packages.
+From this directory, `bundle exec rake release` builds the changelog from the
+changelog trailers on commits under `military_date_range/`, tags
+`military_date_range-v<version>`, and pushes the gem to rubygems.org.
