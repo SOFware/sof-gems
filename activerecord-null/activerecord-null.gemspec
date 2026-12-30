@@ -10,12 +10,12 @@ Gem::Specification.new do |spec|
 
   spec.summary = "Null Objects for ActiveRecord"
   spec.description = "Create Null Objects for ActiveRecord models with automatic support for empty associations."
-  spec.homepage = "https://github.com/SOFware/activerecord-null"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/activerecord-null"
   spec.required_ruby_version = ">= 3.0.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["changelog_uri"] = "https://github.com/SOFware/sof-gems/blob/main/activerecord-null/CHANGELOG.md"
 
   # Specify which files should be added to the gem when it is released.
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
