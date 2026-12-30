@@ -1,0 +1,60 @@
+# Archivable
+
+Soft delete, restore and hard delete for ActiveRecord models.
+
+Archivable is a concern for models with a `deleted_at` column. It adds scopes and predicates
+for archived rows, `#restore` to bring one back, and `#exterminate` to delete a record and its
+dependents for good. The soft delete itself comes from
+[permanent_records](https://github.com/JackDanger/permanent_records), which this gem depends
+on and loads: `#destroy` on a model with a `deleted_at` column sets the timestamp instead of
+deleting the row.
+
+## Usage
+
+```ruby
+class Document < ApplicationRecord
+  include Archivable
+
+  has_many :pages, dependent: :destroy
+end
+
+document.destroy      # sets deleted_at
+document.archived?    # => true, also #soft_deleted?
+document.restore      # clears deleted_at and returns the record
+document.exterminate  # calls #exterminate on each page, then deletes the document for good
+
+Document.live         # deleted_at is nil
+Document.archived     # deleted_at is set
+Document.deleted      # deleted_at is set, ignoring any default scope
+```
+
+`.deleted` finds archived rows even on a model with `default_scope { live }`, where
+`.archived` finds none, and it still filters on `deleted_at` when a model redefines
+`archived`.
+
+`#being_soft_deleted?` is true while an unsaved change sets `deleted_at`, so it suits
+validations and `before_*` callbacks. Once the change is saved it reads false, so use
+`#newly_archived?` in `after_*` callbacks:
+
+```ruby
+after_update :revoke_access, if: :newly_archived?
+```
+
+To clean up before a hard delete, override `#exterminate` and call `super`. A parent's
+`#exterminate` calls each `dependent: :destroy` record's own `#exterminate`.
+
+An app that calls `revive` or `destroy(:force)` directly should keep its own
+`gem "permanent_records"` line rather than rely on this gem to bring it in.
+
+## Installation
+
+```ruby
+source "https://rubygems.pkg.github.com/sofware" do
+  gem "activerecord-archivable"
+end
+```
+
+## Releasing
+
+`bundle exec rake release` finalizes the changelog from the commits' changelog
+trailers, tags the version, and the tag publishes the gem to GitHub Packages.
