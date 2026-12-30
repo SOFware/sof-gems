@@ -16,9 +16,13 @@ Gem::Specification.new do |spec|
   spec.metadata = {
     "allowed_push_host" => "https://rubygems.pkg.github.com/sofware",
     "source_code_uri" => spec.homepage,
-    "changelog_uri" => "#{spec.homepage}/blob/main/CHANGELOG.md"
+    "changelog_uri" => "#{spec.homepage}/blob/main/CHANGELOG.md",
+    "default_lint_roller_plugin" => "RuboCop::SOF::Plugin"
   }
 
   spec.files = Dir["lib/**/*", "config/**/*", "README.md", "CHANGELOG.md", "LICENSE.txt"]
   spec.require_paths = ["lib"]
+
+  spec.add_dependency "lint_roller", "~> 1.1"
+  spec.add_dependency "rubocop", "~> 1.72"
 end
