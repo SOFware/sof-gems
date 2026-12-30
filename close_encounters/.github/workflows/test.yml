@@ -1,0 +1,93 @@
+# This workflow uses actions that are not certified by GitHub.
+# They are provided by a third-party and are governed by
+# separate terms of service, privacy policy, and support
+# documentation.
+# This workflow will download a prebuilt Ruby version, install dependencies and run tests with Rake
+# For more information see: https://github.com/marketplace/actions/setup-ruby-jruby-and-truffleruby
+
+name: Testing
+
+on:
+  push:
+    branches-ignore: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        version: ["3.4", "4.0.6"]
+    env:
+      NOTIFY_SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      NOTIFY_SLACK_NOTIFY_CHANNEL: "oss-notices"
+      NOTIFY_CURRENT_REPOSITORY_URL: "${{ github.server_url }}/${{ github.repository }}"
+      NOTIFY_TEST_RUN_ID: "${{ github.run_id }}"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.version }}
+          bundler-cache: true
+      - name: Update Bundle
+        run: bundle check || bundle install
+      - name: Set ownership
+        run: |
+          # this is to fix GIT not liking owner of the checkout dir
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Test
+        run: bundle exec rake
+      - name: Upload coverage resultset
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-resultset-${{ github.sha }}
+          path: coverage/.resultset.json
+          retention-days: 30
+
+  coverage:
+    name: Coverage Comparison
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    needs: test
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download base branch coverage
+        uses: dawidd6/action-download-artifact@v28
+        with:
+          workflow: test.yml
+          branch: ${{ github.event.pull_request.base.ref }}
+          name: coverage-resultset-*
+          name_is_regexp: true
+          path: base-coverage
+          if_no_artifact_found: warn
+      - name: Download head branch coverage
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage-resultset-${{ github.sha }}
+          path: head-coverage
+      - name: SimpleCov Resultset Diff
+        uses: kzkn/simplecov-resultset-diff-action@v1
+        with:
+          base-resultset-path: base-coverage/.resultset.json
+          head-resultset-path: head-coverage/.resultset.json
+          token: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+  linter:
+    name: Linter
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        version: ["4.0.6"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.version }}
+          bundler-cache: true
+      - run: bundle exec standardrb
