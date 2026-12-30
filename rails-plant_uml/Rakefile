@@ -10,8 +10,10 @@ require "standard/rake"
 task default: %i[test standard]
 
 require "reissue/gem"
+require_relative "../support/release"
 
 Reissue::Task.create :reissue do |task|
   task.version_file = "lib/rails/plant_uml/version.rb"
   task.fragment = :git # Build changelog entries from git commit trailers
+  Monorepo.release_as("rails-plant_uml", task)
 end

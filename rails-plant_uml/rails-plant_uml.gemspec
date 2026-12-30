@@ -10,12 +10,12 @@ Gem::Specification.new do |spec|
 
   spec.summary = "Tie into RailsERD to generate PlantUML diagrams."
   spec.description = "Adds a PlantUML output format to RailsERD."
-  spec.homepage = "https://github.com/SOFware/rails-plant_uml"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/rails-plant_uml"
   spec.required_ruby_version = ">= 3.1.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/SOFware/rails-plant_uml"
-  spec.metadata["changelog_uri"] = "https://github.com/SOFware/rails-plant_uml/blob/main/CHANGELOG.md"
+  spec.metadata["source_code_uri"] = "https://github.com/SOFware/sof-gems/tree/main/rails-plant_uml"
+  spec.metadata["changelog_uri"] = "https://github.com/SOFware/sof-gems/blob/main/rails-plant_uml/CHANGELOG.md"
 
   # Specify which files should be added to the gem when it is released.
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
