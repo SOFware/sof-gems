@@ -1,0 +1,12 @@
+SOF/NoSleep:
+  Description: Flags `sleep` in feature and system specs; wait on the page instead.
+  Enabled: true
+  Include:
+    - spec/{features,system}/**/*
+
+SOF/ZoneUnawareTime:
+  Description: Flags clock reads and time parsing that ignore the working time zone.
+  Enabled: true
+  Include:
+    - app/**/*
+    - lib/**/*
