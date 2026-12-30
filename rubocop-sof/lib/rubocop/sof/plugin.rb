@@ -9,7 +9,7 @@ module RuboCop
         LintRoller::About.new(
           name: "rubocop-sof",
           version: VERSION,
-          homepage: "https://github.com/SOFware/rubocop-sof",
+          homepage: "https://github.com/SOFware/sof-gems/tree/main/rubocop-sof",
           description: "RuboCop cops shared across SOFware apps."
         )
       end
