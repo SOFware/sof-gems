@@ -18,11 +18,15 @@ It runs these checks:
 | `debugger`, `binding.pry` or `binding.irb` added to a Ruby file | failure | |
 | A focused or skipped spec (`fit`, `xit`, ...) added | failure | `focused_tests: false` |
 | A change without a changelog trailer | failure | `changelog:` and below |
+| A PR title containing WIP | warning | |
+| An empty or very short PR description | warning | `pr_description: true` |
+| `app/` or `lib/` changes without spec changes | warning | `missing_tests: true` |
+| A PR past 300 or 500 changed lines | warning | `pr_size: false` |
 
-The changelog check skips PRs opened by a bot (`*[bot]` or `dependabot*`), PRs
-with a label in `skip_labels:`, and PRs with a commit whose message contains
-one of `skip_markers:`, in any case. Setting `CI` or `DEBUG_DANGER` prints the
-changelog inputs.
+The changelog and missing-test checks skip PRs opened by a bot (`*[bot]` or
+`dependabot*`), PRs with a label in `skip_labels:`, and PRs with a commit whose
+message contains one of `skip_markers:`, in any case. Setting `CI` or
+`DEBUG_DANGER` prints the changelog inputs.
 
 ### Changelog
 
@@ -50,12 +54,16 @@ sof.check(
 )
 ```
 
-Warn only when the public API changes:
+Warn only when the public API changes, and warn on thin PRs instead of large
+ones:
 
 ```ruby
 sof.check(
   changelog: :warn,
-  changelog_paths: %w[app/graphql/ lib/client/]
+  changelog_paths: %w[app/graphql/ lib/client/],
+  pr_description: true,
+  missing_tests: true,
+  pr_size: false
 )
 ```
 
