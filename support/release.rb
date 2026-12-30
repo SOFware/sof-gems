@@ -19,7 +19,8 @@ module Monorepo
     end
   end
 
-  # Tags the gem's releases <gem>-v<version> and builds its changelog from its own commits.
+  # Tags the gem's releases <gem>-v<version>, names its release branches after it, and builds
+  # its changelog from its own commits.
   # Call inside Reissue::Task.create, after bundler/gem_tasks is required.
   def self.release_as(gem_name, task)
     unless task.respond_to?(:tag_pattern=)
@@ -29,5 +30,21 @@ module Monorepo
     Reissue::FragmentHandler::GitFragmentHandler.prepend(GemScopedTrailers)
     task.tag_pattern = /\A#{Regexp.escape(gem_name)}-v(\d+\.\d+\.\d+.*)\z/
     Bundler::GemHelper.tag_prefix = "#{gem_name}-"
+    task.define_singleton_method(:define) do
+      super()
+      Monorepo.scope_branches(gem_name, tasker["#{name}:branch"])
+    end
+  end
+
+  # finalize/1.2.0 becomes finalize/<gem>-v1.2.0, and reissue/next becomes reissue/<gem>-next.
+  def self.scope_branches(gem_name, branch_task)
+    actions = branch_task.actions.dup
+    branch_task.clear_actions
+    branch_task.enhance do |task, args|
+      kind, rest = args[:branch_name].split("/", 2)
+      rest = "v#{rest}" if rest&.match?(/\A\d/)
+      scoped = Rake::TaskArguments.new([:branch_name], ["#{kind}/#{gem_name}-#{rest}"])
+      actions.each { |action| action.call(task, scoped) }
+    end
   end
 end
