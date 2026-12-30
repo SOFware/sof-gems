@@ -83,9 +83,7 @@ values a field doesn't offer, at debug level.
 ## Installation
 
 ```ruby
-source "https://rubygems.pkg.github.com/sofware" do
-  gem "acroform"
-end
+gem "acroform"
 ```
 
 Acroform is MIT-licensed, but it depends on [HexaPDF](https://hexapdf.gettalong.org),
@@ -94,5 +92,6 @@ HexaPDF fits one of them.
 
 ## Releasing
 
-`bundle exec rake release` finalizes the changelog from the commits' changelog
-trailers, tags the version, and the tag publishes the gem to GitHub Packages.
+From this directory, `bundle exec rake release` builds the changelog from the
+changelog trailers on commits under `acroform/`, tags `acroform-v<version>`,
+and pushes the gem to rubygems.org.
