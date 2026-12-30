@@ -52,12 +52,11 @@ An app that calls `revive` or `destroy(:force)` directly should keep its own
 ## Installation
 
 ```ruby
-source "https://rubygems.pkg.github.com/sofware" do
-  gem "activerecord-archivable"
-end
+gem "activerecord-archivable"
 ```
 
 ## Releasing
 
-`bundle exec rake release` finalizes the changelog from the commits' changelog
-trailers, tags the version, and the tag publishes the gem to GitHub Packages.
+From this directory, `bundle exec rake release` builds the changelog from the
+changelog trailers on commits under `activerecord-archivable/`, tags
+`activerecord-archivable-v<version>`, and pushes the gem to rubygems.org.
