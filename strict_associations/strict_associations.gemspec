@@ -17,12 +17,12 @@ Gem::Specification.new do |spec|
     explicitly defined. Enforces that has_many (or has_one) associations define a
     :dependent option, or explicitly opt-out via `strict: false`
   MSG
-  spec.homepage = "https://github.com/SOFware/strict_associations"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/strict_associations"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.1"
 
   spec.metadata["source_code_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["changelog_uri"] = "https://github.com/SOFware/sof-gems/blob/main/strict_associations/CHANGELOG.md"
 
   spec.files = Dir.chdir(__dir__) do
     Dir["{lib}/**/*", "LICENSE.txt", "CHANGELOG.md"]
