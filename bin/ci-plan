@@ -1,0 +1,33 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Usage: bin/ci-plan [base-sha]
+# Prints GitHub Actions outputs naming the gems changed since base-sha and the Rubies to test each on.
+
+require "json"
+require_relative "../support/gems"
+
+SHARED_PATHS = %r{\A(\.github/|bin/|support/|gems\.yml\z)}
+
+def changed_paths(base)
+  return if base.to_s.empty? || base.match?(/\A0+\z/)
+
+  output = IO.popen(["git", "diff", "--name-only", "#{base}...HEAD"], err: File::NULL, &:read)
+  output.lines(chomp: true) if $?.success?
+end
+
+paths = changed_paths(ARGV[0])
+gems = Monorepo.gems
+gems &= paths.map { |path| path.split("/").first } unless paths.nil? || paths.any? { |path| path.match?(SHARED_PATHS) }
+
+settings = gems.to_h { |gem| [gem, Monorepo::TEST_DEFAULTS.merge(Monorepo.settings(gem))] }
+tests = gems.flat_map do |gem|
+  settings[gem]["ruby"].map do |ruby|
+    {gem: gem, ruby: ruby, test: settings[gem]["test"], env: JSON.generate(settings[gem]["env"])}
+  end
+end
+lints = gems.select { |gem| settings[gem]["lint"] }.map { |gem| {gem: gem, ruby: settings[gem]["ruby"].last} }
+
+puts "tests=#{JSON.generate(tests)}"
+puts "lints=#{JSON.generate(lints)}"
+puts "any=#{gems.any?}"

@@ -1,0 +1,47 @@
+# Gems not listed, and settings left out, use the defaults in support/gems.rb.
+activerecord-null:
+  ruby: ["3.3"]
+  release: {ruby: "3.4"}
+chat_notifier:
+  lint: false
+  ruby: ["3.3", "3.4", "4.0"]
+  release: {ruby: "3.4", checksum: true}
+circulator:
+  release: {ruby: "3.4"}
+close_encounters:
+  ruby: ["3.4", "4.0.6"]
+  release: {checksum: true}
+contours:
+  ruby: ["3.3", "3.4"]
+discharger:
+  test: bin/test
+  release: {checksum: true}
+foundries:
+  ruby: ["4.0"]
+  release: {ruby: "4.0", checksum: true}
+gov_codes:
+  ruby: ["3.3", "3.4", "4.0"]
+newshound:
+  ruby: ["3.3", "3.4", "4.0"]
+  test: bundle exec rake spec
+pundit-plus:
+  ruby: ["3.3", "3.4", "4.0"]
+  release: {ruby: ruby}
+que-schema:
+  ruby: ["4.0"]
+  env: {DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/que_schema_test"}
+  release: {ruby: "4.0"}
+rails-plant_uml:
+  release: {ruby: "3.4"}
+reissue:
+  release: {checksum: true}
+sof-cycle:
+  ruby: ["4.0"]
+  release: {checksum: true}
+sof-mcm:
+  ruby: ["4.0"]
+strict_associations:
+  ruby: ["3.3"]
+view_component_css_dsl:
+  ruby: ["3.2", "3.3", "3.4", "4.0"]
+  test: bundle exec rspec
