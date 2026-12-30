@@ -9,22 +9,10 @@ RSpec::Core::RakeTask.new(:spec)
 task default: %i[spec standard]
 
 require "reissue/gem"
+require_relative "../support/release"
 
-Reissue::Task.create do |task|
+Reissue::Task.create :reissue do |task|
   task.version_file = "lib/csv_safe/version.rb"
   task.fragment = :git
-end
-
-Rake::Task["release"].clear
-
-desc "Finalize the changelog, tag the version to trigger the publish workflow, then bump for new work"
-task release: "build:checksum" do
-  sh "git fetch --prune origin"
-  version = CsvSafe::VERSION
-  Rake::Task["reissue:branch"].invoke("release-#{version}")
-  Rake::Task["reissue:finalize"].invoke
-  sh "git tag v#{version}"
-  sh "git push origin v#{version}"
-  sh "git push origin HEAD:main"
-  Rake::Task["reissue"].invoke
+  Monorepo.release_as("csv_safe", task)
 end

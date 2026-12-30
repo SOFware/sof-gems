@@ -20,12 +20,11 @@ CSV.generate { |csv| csv << CsvSafe.row(values) }
 ## Installation
 
 ```ruby
-source "https://rubygems.pkg.github.com/sofware" do
-  gem "csv_safe"
-end
+gem "csv_safe"
 ```
 
 ## Releasing
 
-`bundle exec rake release` finalizes the changelog from the commits' changelog
-trailers, tags the version, and the tag publishes the gem to GitHub Packages.
+From this directory, `bundle exec rake release` builds the changelog from the
+changelog trailers on commits under `csv_safe/`, tags `csv_safe-v<version>`,
+and pushes the gem to rubygems.org.
