@@ -12,8 +12,18 @@ trap 'rm -rf "$work"' EXIT
 git clone --quiet --no-local --branch "$ref" "$source" "$work/$gem"
 git -C "$work/$gem" filter-repo --quiet --to-subdirectory-filter "$gem" --tag-rename "v:$gem-v"
 
+named=$source
+if [ -d "$source" ]; then
+  named=$(git -C "$source" remote get-url origin 2>/dev/null || echo "$source")
+fi
+
+kept="every commit kept."
+if [ -n "$(git -C "$work/$gem" tag --list "$gem-v*")" ]; then
+  kept="every commit and tag kept; tags are renamed v* to $gem-v*."
+fi
+body=$(echo "$gem/ holds $named at $ref, $kept" | fold -s -w 72 | sed 's/ *$//')
+
 git -C "$root" fetch --quiet --tags "$work/$gem" "$ref:refs/import/$gem"
 git -C "$root" merge --quiet --no-ff --allow-unrelated-histories "refs/import/$gem" \
-  -m "Import $gem with its history" \
-  -m "$gem/ holds $source at $ref, every commit and tag kept; tags are renamed v* to $gem-v*."
+  -m "Import $gem with its history" -m "$body"
 git -C "$root" update-ref -d "refs/import/$gem"
