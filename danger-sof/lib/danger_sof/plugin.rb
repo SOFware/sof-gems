@@ -2,7 +2,7 @@
 
 module Danger
   # Checks a pull request for debugger calls, focused specs, missing changelog
-  # trailers and PR hygiene.
+  # trailers, PR hygiene and migrations.
   #
   # @example Fail on a change without a changelog trailer, except a VERSION bump
   #   sof.check(version_file: "lib/my_app/version.rb")
@@ -31,7 +31,7 @@ module Danger
 
     def check(changelog: :fail, changelog_paths: nil, changelog_exempt: CHANGELOG_EXEMPT,
       version_file: nil, skip_labels: [], skip_markers: [], focused_tests: true,
-      pr_size: true, pr_description: false, missing_tests: false)
+      pr_size: true, schema: true, pr_description: false, missing_tests: false)
       skip = skipped?(skip_labels, skip_markers)
       needs_changelog = changelog_needed?(changelog_paths, changelog_exempt, version_file)
       print_debug_info(skip, needs_changelog) if ENV["CI"] || ENV["DEBUG_DANGER"]
@@ -43,6 +43,8 @@ module Danger
       check_pr_description if pr_description
       check_missing_tests if missing_tests && !skip
       check_pr_size if pr_size
+      check_schema if schema
+      check_migrations
     rescue => e
       fail("Error in Dangerfile execution: #{e.message}\n\n#{e.backtrace.first(5).join("\n")}")
     end
@@ -179,6 +181,26 @@ module Danger
       elsif lines > 300
         warn("This PR is getting large (#{lines} lines). Consider if it can be split.")
       end
+    end
+
+    def migrations_added?
+      git.added_files.any? { |file| file.start_with?("db/migrate/") }
+    end
+
+    def check_schema
+      return unless migrations_added? && !git.modified_files.include?("db/schema.rb")
+
+      warn("Migration added without updating db/schema.rb. If this migration changes the " \
+           "schema, run `bin/rails db:migrate` and commit the changes.")
+    end
+
+    def check_migrations
+      return unless migrations_added?
+
+      message("Database migration(s) added. Remember to:\n" \
+              "- Run migrations in development and test\n" \
+              "- Update seeds if needed\n" \
+              "- Consider backward compatibility")
     end
   end
 end
