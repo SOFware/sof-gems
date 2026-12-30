@@ -1,0 +1,22 @@
+name: Publish Gem
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to publish"
+        required: true
+        default: "vX.Y.Z"
+  push:
+    tags:
+      - "v*"
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release:
+    uses: SOFware/shared/.github/workflows/publish-github-gem.yml@main
+    with:
+      gem_name: acroform
