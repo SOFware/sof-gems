@@ -35,12 +35,11 @@ test suite, extend under `if Rails.env.test?`.
 ## Installation
 
 ```ruby
-source "https://rubygems.pkg.github.com/sofware" do
-  gem "unpersisted_associations"
-end
+gem "unpersisted_associations"
 ```
 
 ## Releasing
 
-`bundle exec rake release` finalizes the changelog from the commits' changelog
-trailers, tags the version, and the tag publishes the gem to GitHub Packages.
+From this directory, `bundle exec rake release` builds the changelog from the
+changelog trailers on commits under `unpersisted_associations/`, tags
+`unpersisted_associations-v<version>`, and pushes the gem to rubygems.org.
