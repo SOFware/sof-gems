@@ -22,4 +22,8 @@ Gem::Specification.new do |spec|
     Dir["lib/**/*", "config/**/*", "README.md", "CHANGELOG.md", "LICENSE.txt"]
   end
   spec.require_paths = ["lib"]
+
+  spec.add_dependency "actionpack", ">= 7.1"
+  spec.add_dependency "railties", ">= 7.1"
+  spec.add_dependency "zstd-ruby", ">= 1.5", "< 3"
 end
