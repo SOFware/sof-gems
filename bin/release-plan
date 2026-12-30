@@ -1,0 +1,19 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Usage: bin/release-plan <gem>
+
+require_relative "../support/gems"
+
+gem = ARGV.fetch(0)
+abort "#{gem} is not a gem in this repository" unless Monorepo.gems.include?(gem)
+
+settings = Monorepo.settings(gem)
+release = Monorepo::RELEASE_DEFAULTS.merge(settings.fetch("release", {}))
+ruby = release["ruby"]
+if ruby.empty? && Dir[File.join(Monorepo::ROOT, gem, "{.ruby-version,.tool-versions}")].empty?
+  ruby = Monorepo::TEST_DEFAULTS.merge(settings)["ruby"].last
+end
+
+puts "ruby=#{ruby}"
+puts "checksum=#{release["checksum"]}"
