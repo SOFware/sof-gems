@@ -1,0 +1,9 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Usage: bin/ci-env <gem>
+
+require_relative "../support/gems"
+
+env = Monorepo::TEST_DEFAULTS.merge(Monorepo.settings(ARGV.fetch(0)))["env"]
+env.each { |key, value| puts "#{key}=#{value}" }

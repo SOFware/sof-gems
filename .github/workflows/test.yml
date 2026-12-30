@@ -1,0 +1,102 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ steps.plan.outputs.tests }}
+      lints: ${{ steps.plan.outputs.lints }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - id: plan
+        run: bin/ci-plan "$BASE" >> "$GITHUB_OUTPUT"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+
+  test:
+    name: ${{ matrix.gem }} on Ruby ${{ matrix.ruby }}
+    needs: plan
+    if: needs.plan.outputs.tests != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.tests) }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      CI: "true"
+    defaults:
+      run:
+        working-directory: ${{ matrix.gem }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          working-directory: ${{ matrix.gem }}
+      - run: bundle install --jobs 4
+      - name: Set the gem's environment
+        run: ../bin/ci-env "$GEM" >> "$GITHUB_ENV"
+        env:
+          GEM: ${{ matrix.gem }}
+      - run: ${{ matrix.test }}
+
+  lint:
+    name: Standard on ${{ matrix.gem }}
+    needs: plan
+    if: needs.plan.outputs.lints != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.lints) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.gem }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          working-directory: ${{ matrix.gem }}
+      - run: bundle install --jobs 4
+      - run: bundle exec standardrb
+
+  passed:
+    name: Tests passed
+    needs: [plan, test, lint]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: '! grep -qE "failure|cancelled" <<< "$RESULTS"'
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
