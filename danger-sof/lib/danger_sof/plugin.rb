@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Danger
-  # Checks a pull request for debugger calls, focused specs and missing
-  # changelog trailers.
+  # Checks a pull request for debugger calls, focused specs, missing changelog
+  # trailers and PR hygiene.
   #
   # @example Fail on a change without a changelog trailer, except a VERSION bump
   #   sof.check(version_file: "lib/my_app/version.rb")
@@ -29,7 +29,8 @@ module Danger
       /\A\s*(RSpec\.)?[fx](it|specify|example|describe|context|feature|scenario)\b(?![:.]|\s*=)/
 
     def check(changelog: :fail, changelog_paths: nil, changelog_exempt: CHANGELOG_EXEMPT,
-      version_file: nil, skip_labels: [], skip_markers: [], focused_tests: true)
+      version_file: nil, skip_labels: [], skip_markers: [], focused_tests: true,
+      pr_size: true, pr_description: false, missing_tests: false)
       skip = skipped?(skip_labels, skip_markers)
       needs_changelog = changelog_needed?(changelog_paths, changelog_exempt, version_file)
       print_debug_info(skip, needs_changelog) if ENV["CI"] || ENV["DEBUG_DANGER"]
@@ -37,6 +38,10 @@ module Danger
       check_debugger
       check_focused_tests if focused_tests
       check_changelog(changelog, changelog_paths) if changelog && needs_changelog && !skip
+      check_work_in_progress
+      check_pr_description if pr_description
+      check_missing_tests if missing_tests && !skip
+      check_pr_size if pr_size
     rescue => e
       fail("Error in Dangerfile execution: #{e.message}\n\n#{e.backtrace.first(5).join("\n")}")
     end
@@ -147,6 +152,34 @@ module Danger
         "Changelog needed?: #{needs_changelog}",
         "=" * 60
       ].join("\n")
+    end
+
+    def check_work_in_progress
+      warn("PR is marked as Work in Progress") if github.pr_title.match?(/\bWIP\b/i)
+    end
+
+    def check_pr_description
+      return if github.pr_body.to_s.strip.length >= 10
+
+      warn("PR description is empty or very short. " \
+           "A brief summary helps reviewers understand the context.")
+    end
+
+    def check_missing_tests
+      specs, others = changed_files.partition { |file| file.match?(%r{(\A|/)spec/}) }
+      return unless specs.empty? && others.any? { |file| file.start_with?("app/", "lib/") }
+
+      warn("Changes to `app/` or `lib/` without corresponding test changes. " \
+           "Consider adding or updating specs.")
+    end
+
+    def check_pr_size
+      lines = git.lines_of_code
+      if lines > 500
+        warn("This PR is large (#{lines} lines). Consider breaking it into smaller PRs.")
+      elsif lines > 300
+        warn("This PR is getting large (#{lines} lines). Consider if it can be split.")
+      end
     end
   end
 end

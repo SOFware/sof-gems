@@ -418,6 +418,150 @@ RSpec.describe Danger::DangerSof do
     end
   end
 
+  describe "work in progress" do
+    context "when the title says WIP" do
+      let(:title) { "[WIP] Add the thing" }
+
+      it "warns" do
+        dangerfile.sof.check
+
+        expect(report[:warnings]).to eq(["PR is marked as Work in Progress"])
+      end
+    end
+
+    context "when WIP is part of a word" do
+      let(:title) { "Wipe stale sessions" }
+
+      it "passes" do
+        dangerfile.sof.check
+
+        expect(report[:warnings]).to be_empty
+      end
+    end
+  end
+
+  describe "PR description" do
+    let(:body) { "Fixes it" }
+    let(:short_warning) do
+      "PR description is empty or very short. " \
+      "A brief summary helps reviewers understand the context."
+    end
+
+    it "is not checked by default" do
+      dangerfile.sof.check
+
+      expect(report[:warnings]).to be_empty
+    end
+
+    it "warns on a short description with pr_description: true" do
+      dangerfile.sof.check(pr_description: true)
+
+      expect(report[:warnings]).to eq([short_warning])
+    end
+
+    context "when the description is blank" do
+      let(:body) { " \n" * 6 }
+
+      it "warns with pr_description: true" do
+        dangerfile.sof.check(pr_description: true)
+
+        expect(report[:warnings]).to eq([short_warning])
+      end
+    end
+
+    context "when the description has ten characters" do
+      let(:body) { "Fixes the." }
+
+      it "passes with pr_description: true" do
+        dangerfile.sof.check(pr_description: true)
+
+        expect(report[:warnings]).to be_empty
+      end
+    end
+  end
+
+  describe "missing tests" do
+    let(:modified) { %w[app/models/user.rb] }
+    let(:missing_warning) do
+      "Changes to `app/` or `lib/` without corresponding test changes. " \
+      "Consider adding or updating specs."
+    end
+
+    it "is not checked by default" do
+      dangerfile.sof.check
+
+      expect(report[:warnings]).to be_empty
+    end
+
+    it "warns on an app/ change without a spec change with missing_tests: true" do
+      dangerfile.sof.check(missing_tests: true)
+
+      expect(report[:warnings]).to eq([missing_warning])
+    end
+
+    %w[spec/tools_spec.rb lib/widgets/spec/tools_spec.rb].each do |spec|
+      context "when a lib/ change comes with #{spec}" do
+        let(:modified) { %w[lib/tools.rb] }
+        let(:added) { [spec] }
+
+        it "passes with missing_tests: true" do
+          dangerfile.sof.check(missing_tests: true)
+
+          expect(report[:warnings]).to be_empty
+        end
+      end
+    end
+
+    context "when only files outside app/ and lib/ change" do
+      let(:modified) { %w[config/routes.rb] }
+
+      it "passes with missing_tests: true" do
+        dangerfile.sof.check(missing_tests: true)
+
+        expect(report[:warnings]).to be_empty
+      end
+    end
+
+    context "when the PR has a skip label" do
+      let(:labels) { ["skip-changelog"] }
+
+      it "passes with missing_tests: true" do
+        dangerfile.sof.check(missing_tests: true, skip_labels: ["skip-changelog"])
+
+        expect(report[:warnings]).to be_empty
+      end
+    end
+  end
+
+  describe "PR size" do
+    {
+      300 => [],
+      301 => ["This PR is getting large (301 lines). Consider if it can be split."],
+      500 => ["This PR is getting large (500 lines). Consider if it can be split."],
+      501 => ["This PR is large (501 lines). Consider breaking it into smaller PRs."]
+    }.each do |size, warnings|
+      context "with #{size} changed lines" do
+        let(:lines_of_code) { size }
+
+        it "warns #{warnings.empty? ? "nothing" : "once"}" do
+          dangerfile.sof.check
+
+          expect(report[:warnings]).to eq(warnings)
+        end
+      end
+    end
+
+    context "with pr_size: false" do
+      let(:lines_of_code) { 501 }
+
+      it "passes" do
+        dangerfile.sof.check(pr_size: false)
+
+        expect(report[:warnings]).to be_empty
+      end
+    end
+  end
+
   describe "debug information" do
     let(:modified) { %w[app/models/user.rb] }
     let(:output) { dangerfile.ui.out.string }
