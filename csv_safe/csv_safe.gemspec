@@ -21,4 +21,6 @@ Gem::Specification.new do |spec|
 
   spec.files = Dir["lib/**/*", "config/**/*", "README.md", "CHANGELOG.md", "LICENSE.txt"]
   spec.require_paths = ["lib"]
+
+  spec.add_dependency "csv", ">= 3.0"
 end
