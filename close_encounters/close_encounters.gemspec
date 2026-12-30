@@ -5,14 +5,14 @@ Gem::Specification.new do |spec|
   spec.version = CloseEncounters::VERSION
   spec.authors = ["Jim Gay"]
   spec.email = ["jim@saturnflyer.com"]
-  spec.homepage = "https://github.com/SOFware/close_encounters"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/close_encounters"
   spec.summary = "Close Encounters of the Third Party"
   spec.description = "Keep track of responses from third party systems. Use this to monitor and respond to changes in status."
   spec.license = "MIT"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/SOFware/close_encounters"
-  spec.metadata["changelog_uri"] = "https://github.com/SOFware/close_encounters/blob/main/CHANGELOG.md"
+  spec.metadata["source_code_uri"] = "https://github.com/SOFware/sof-gems/tree/main/close_encounters"
+  spec.metadata["changelog_uri"] = "https://github.com/SOFware/sof-gems/blob/main/close_encounters/CHANGELOG.md"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md", "CHANGELOG.md"]
