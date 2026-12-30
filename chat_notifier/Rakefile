@@ -12,9 +12,11 @@ end
 task default: :test
 
 require "reissue/gem"
+require_relative "../support/release"
 
 Reissue::Task.create :reissue do |task|
   task.version_file = "lib/chat_notifier/version.rb"
   task.fragment = :git
   task.push_finalize = :branch
+  Monorepo.release_as("chat_notifier", task)
 end

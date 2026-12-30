@@ -10,11 +10,11 @@ Gem::Specification.new do |spec|
 
   spec.summary = "Simple state machine"
   spec.description = "Simple declarative state machine"
-  spec.homepage = "https://github.com/SOFware/circulator"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/circulator"
   spec.required_ruby_version = ">= 3.2.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/SOFware/circulator"
+  spec.metadata["source_code_uri"] = "https://github.com/SOFware/sof-gems/tree/main/circulator"
 
   File.basename(__FILE__)
   spec.files = Dir["lib/**/*.rb", "exe/*", "README.md", "LICENSE.txt", "Rakefile", "CHANGELOG.md"]

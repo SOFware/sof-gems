@@ -15,12 +15,12 @@ Gem::Specification.new do |spec|
     Smart-merges Tailwind utility classes (spacing, modifier prefixes,
     arbitrary values) so callers can safely override per-instance styles.
   MSG
-  spec.homepage = "https://github.com/SOFware/view_component_css_dsl"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/view_component_css_dsl"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2"
 
   spec.metadata["source_code_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["changelog_uri"] = "https://github.com/SOFware/sof-gems/blob/main/view_component_css_dsl/CHANGELOG.md"
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir.chdir(__dir__) do

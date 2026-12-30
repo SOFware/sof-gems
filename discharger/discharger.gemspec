@@ -5,13 +5,13 @@ Gem::Specification.new do |spec|
   spec.version = Discharger::VERSION
   spec.authors = ["Jim Gay", "Savannah Albanez"]
   spec.email = ["jim@saturnflyer.com"]
-  spec.homepage = "https://github.com/SOFware/discharger"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/discharger"
   spec.summary = "Tasks for discharging an application for deployment."
   spec.description = "Code supporting deployments."
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["source_code_uri"] = "https://github.com/SOFware/discharger.git"
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["source_code_uri"] = "https://github.com/SOFware/sof-gems/tree/main/discharger"
+  spec.metadata["changelog_uri"] = "https://github.com/SOFware/sof-gems/blob/main/discharger/CHANGELOG.md"
 
   spec.post_install_message = <<~MESSAGE
 

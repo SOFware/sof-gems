@@ -16,6 +16,7 @@ require "standard/rake"
 task default: %i[test standard]
 
 require "reissue/gem"
+require_relative "../support/release"
 
 Reissue::Task.create :reissue do |task|
   task.version_file = "lib/circulator/version.rb"
@@ -23,4 +24,5 @@ Reissue::Task.create :reissue do |task|
   task.version_limit = 1
   task.fragment = :git
   task.push_finalize = :branch
+  Monorepo.release_as("circulator", task)
 end

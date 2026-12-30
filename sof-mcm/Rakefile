@@ -9,10 +9,12 @@ RSpec::Core::RakeTask.new(:spec)
 task default: :spec
 
 require "reissue/gem"
+require_relative "../support/release"
 
 Reissue::Task.create :reissue do |task|
   task.version_file = "lib/sof/mcm/version.rb"
   task.fragment = :git
+  Monorepo.release_as("sof-mcm", task)
 end
 
 require "standard/rake"

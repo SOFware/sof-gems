@@ -10,6 +10,7 @@ require "standard/rake"
 task default: %i[spec standard]
 
 require "reissue/gem"
+require_relative "../support/release"
 
 Reissue::Task.create :reissue do |task|
   task.version_file = "lib/view_component_css_dsl/version.rb"
@@ -17,4 +18,5 @@ Reissue::Task.create :reissue do |task|
   # Keep the full release history in CHANGELOG.md. The default (2) trims all but
   # the newest two versions on every bump.
   task.version_limit = 999
+  Monorepo.release_as("view_component_css_dsl", task)
 end

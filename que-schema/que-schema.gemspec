@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
 
   spec.summary = "Enables schema.rb compatibility for the que job queue gem"
   spec.description = "Patches Rails' ActiveRecord schema dumper so applications using que-rb/que can use schema.rb instead of structure.sql. Round-trips Que's PostgreSQL functions, triggers, and options through the Ruby schema format."
-  spec.homepage = "https://github.com/SOFware/que-schema"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/que-schema"
   spec.required_ruby_version = ">= 2.7"
 
   spec.metadata["homepage_uri"] = spec.homepage

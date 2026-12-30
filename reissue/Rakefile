@@ -13,9 +13,11 @@ end
 task default: :test
 
 require_relative "lib/reissue/gem"
+require_relative "../support/release"
 
 Reissue::Task.create :reissue do |task|
   task.version_file = "lib/reissue/version.rb"
   task.fragment = :git  # Use git trailers for changelog entries
   task.push_finalize = :branch
+  Monorepo.release_as("reissue", task)
 end

@@ -10,8 +10,10 @@ require "standard/rake"
 task default: %i[spec standard]
 
 require "reissue/gem"
+require_relative "../support/release"
 
 Reissue::Task.create :reissue do |task|
   task.version_file = "lib/foundries/version.rb"
   task.fragment = :git
+  Monorepo.release_as("foundries", task)
 end
