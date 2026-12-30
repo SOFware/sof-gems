@@ -9,11 +9,11 @@ Gem::Specification.new do |spec|
   spec.email = ["jim@saturnflyer.com"]
 
   spec.summary = "Parse and interact with SOF cycle notation."
-  spec.homepage = "https://github.com/SOFware/sof-cycle"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/sof-cycle"
   spec.required_ruby_version = ">= 3.0.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["changelog_uri"] = "https://github.com/SOFware/sof-gems/blob/main/sof-cycle/CHANGELOG.md"
 
   # Specify which files should be added to the gem when it is released.
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.

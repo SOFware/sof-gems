@@ -11,8 +11,10 @@ end
 task default: :spec
 
 require "reissue/gem"
+require_relative "../support/release"
 
 Reissue::Task.create do |task|
   task.version_file = "lib/sof/cycle/version.rb"
   task.push_finalize = :branch
+  Monorepo.release_as("sof-cycle", task)
 end
