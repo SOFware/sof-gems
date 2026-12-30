@@ -10,13 +10,13 @@ Gem::Specification.new do |spec|
 
   spec.summary = "Real-time web UI banner for monitoring background jobs and exception tracking"
   spec.description = "Newshound displays exceptions and job statuses in a collapsible banner for authorized users in your Rails app"
-  spec.homepage = "https://github.com/SOFware/newshound"
+  spec.homepage = "https://github.com/SOFware/sof-gems/tree/main/newshound"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.3.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["changelog_uri"] = "https://github.com/SOFware/sof-gems/blob/main/newshound/CHANGELOG.md"
 
   spec.files = Dir.chdir(__dir__) do
     `git ls-files -z`.split("\x0").reject do |f|
