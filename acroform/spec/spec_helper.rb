@@ -6,6 +6,7 @@ if ENV["CI"]
 end
 
 require "acroform"
+require_relative "support/pdf_form_helper"
 
 RSpec.configure do |config|
   config.example_status_persistence_file_path = ".rspec_status"
