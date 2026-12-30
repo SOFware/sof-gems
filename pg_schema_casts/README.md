@@ -45,9 +45,7 @@ It needs Active Record 8.1 or later and the `pg` adapter. Outside a Rails app,
 ## Installation
 
 ```ruby
-source "https://rubygems.pkg.github.com/sofware" do
-  gem "pg_schema_casts"
-end
+gem "pg_schema_casts"
 ```
 
 ## Development
@@ -61,7 +59,11 @@ database:
 PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres bundle exec rake
 ```
 
+A CI job needs the same: a `postgres:17` service container with
+`POSTGRES_PASSWORD` set, and the variables above pointing at it.
+
 ## Releasing
 
-`bundle exec rake release` finalizes the changelog from the commits' changelog
-trailers, tags the version, and the tag publishes the gem to GitHub Packages.
+From this directory, `bundle exec rake release` builds the changelog from the
+changelog trailers on commits under `pg_schema_casts/`, tags
+`pg_schema_casts-v<version>`, and pushes the gem to rubygems.org.
