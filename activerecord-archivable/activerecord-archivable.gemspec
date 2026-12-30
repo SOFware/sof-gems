@@ -21,4 +21,8 @@ Gem::Specification.new do |spec|
 
   spec.files = Dir["lib/**/*", "config/**/*", "README.md", "CHANGELOG.md", "LICENSE.txt"]
   spec.require_paths = ["lib"]
+
+  spec.add_dependency "activerecord", ">= 7.2"
+  spec.add_dependency "activesupport", ">= 7.2"
+  spec.add_dependency "permanent_records", ">= 6.0"
 end
