@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Usage: bin/import <gem> <git-url-or-path> [ref]
+set -euo pipefail
+
+gem=$1 source=$2 ref=${3:-main}
+root=$(git rev-parse --show-toplevel)
+[ -e "$root/$gem" ] && { echo "$gem/ already exists" >&2; exit 1; }
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+git clone --quiet --no-local --branch "$ref" "$source" "$work/$gem"
+git -C "$work/$gem" filter-repo --quiet --to-subdirectory-filter "$gem" --tag-rename "v:$gem-v"
+
+git -C "$root" fetch --quiet --tags "$work/$gem" "$ref:refs/import/$gem"
+git -C "$root" merge --quiet --no-ff --allow-unrelated-histories "refs/import/$gem" \
+  -m "Import $gem with its history" \
+  -m "$gem/ holds $source at $ref, every commit and tag kept; tags are renamed v* to $gem-v*."
+git -C "$root" update-ref -d "refs/import/$gem"
