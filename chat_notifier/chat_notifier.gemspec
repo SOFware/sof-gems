@@ -12,8 +12,8 @@ Gem::Specification.new do |spec|
   spec.description = "Send test results to chat"
   spec.required_ruby_version = ">= 3.3.0"
 
-  spec.metadata["source_code_uri"] = "https://github.com/SOFware/chat_notifier.git"
-  spec.metadata["changelog_uri"] = "https://github.com/SOFWare/chat_notifier/blob/master/CHANGELOG.md"
+  spec.metadata["source_code_uri"] = "https://github.com/SOFware/sof-gems/tree/main/chat_notifier"
+  spec.metadata["changelog_uri"] = "https://github.com/SOFware/sof-gems/blob/main/chat_notifier/CHANGELOG.md"
 
   spec.files = Dir["{lib}/**/*", "LICENSE.txt", "README.md", "CHANGELOG.md"]
   spec.bindir = "exe"
