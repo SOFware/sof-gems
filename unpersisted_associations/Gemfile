@@ -9,4 +9,5 @@ gem "rake"
 gem "reissue"
 gem "rspec"
 gem "simplecov", require: false
+gem "sqlite3"
 gem "standard"
