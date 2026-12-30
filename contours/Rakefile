@@ -13,9 +13,11 @@ end
 task default: :test
 
 require "reissue/gem"
+require_relative "../support/release"
 
 Reissue::Task.create do |t|
   t.version_file = "lib/contours/version.rb"
   t.version_limit = 3
   t.fragment = :git
+  Monorepo.release_as("contours", t)
 end
