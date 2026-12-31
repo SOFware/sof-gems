@@ -1,0 +1,17 @@
+# frozen_string_literal: true
+
+require "bundler/gem_tasks"
+require "rspec/core/rake_task"
+require "reissue/gem"
+require_relative "../support/release"
+
+RSpec::Core::RakeTask.new(:spec)
+
+Reissue::Task.create :reissue do |task|
+  task.version_file = "lib/que_schema/version.rb"
+  task.fragment = :git
+  task.push_finalize = :branch
+  Monorepo.release_as("que-schema", task)
+end
+
+task default: :spec
