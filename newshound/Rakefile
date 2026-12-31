@@ -1,0 +1,18 @@
+# frozen_string_literal: true
+
+require "bundler/gem_tasks"
+require "reissue/gem"
+require_relative "../support/release"
+require "rspec/core/rake_task"
+require "standard/rake"
+
+Reissue::Task.create :reissue do |task|
+  task.version_file = "lib/newshound/version.rb"
+  task.fragment = :git
+  task.push_finalize = :branch
+  Monorepo.release_as("newshound", task)
+end
+
+RSpec::Core::RakeTask.new(:spec)
+
+task default: %i[spec standard]
