@@ -1,0 +1,22 @@
+require "bundler/setup"
+
+require "bundler/gem_tasks"
+require "rake/testtask"
+
+require "reissue/gem"
+require_relative "../support/release"
+
+Reissue::Task.create :reissue do |task|
+  task.version_file = "lib/discharger/version.rb"
+  task.fragment = :git
+  task.push_finalize = :branch
+  Monorepo.release_as("discharger", task)
+end
+
+Rake::TestTask.new(:test) do |t|
+  t.libs << "test"
+  t.pattern = "test/**/*_test.rb"
+  t.verbose = false
+end
+
+task default: :test
