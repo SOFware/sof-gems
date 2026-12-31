@@ -87,7 +87,7 @@ jobs:
 
       - name: Configure trusted publishing credentials
         if: inputs.dry_run != true
-        uses: rubygems/configure-rubygems-credentials@v2.1.0
+        uses: rubygems/configure-rubygems-credentials@v2.2.0
 
       # build:checksum and release share the same `build` prerequisite, and rake
       # runs a task at most once per process, so naming both here builds the gem
