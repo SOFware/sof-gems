@@ -29,3 +29,14 @@ cd <gem>
 bundle install
 bundle exec rake
 ```
+
+## Testing
+
+The Test workflow runs each changed gem's suite and Standard. `gems.yml` holds the
+settings that differ from the defaults in `support/gems.rb`: a gem's Rubies, test
+command, environment, lint, and release Ruby and checksum.
+
+## Releasing
+
+Run the Release workflow with the gem's directory. It tags `<gem>-v<version>` and
+publishes to RubyGems through the gem's trusted publisher.
