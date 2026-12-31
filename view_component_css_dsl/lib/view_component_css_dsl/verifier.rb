@@ -36,7 +36,7 @@ require "view_component_css_dsl"
 # on every child.
 class ViewComponentCssDsl::Verifier
   Finding = Struct.new(
-    :component, :check, :severity, :message, keyword_init: true
+    :component, :check, :severity, :message
   ) do
     def to_s
       "#{component.name || component.inspect} [#{check}] #{severity}: #{message}"
