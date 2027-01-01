@@ -1,0 +1,16 @@
+aliens:
+  name: aliens
+  connection_info: >
+    {
+      "key": "123",
+      "secret": "456",
+      "domain": "service.example"
+    }
+others:
+  name: others
+  connection_info: >
+    {
+      "user": "user",
+      "stuff": "stuff",
+      "domain": "other.service.example"
+    }
